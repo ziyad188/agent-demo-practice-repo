@@ -1,0 +1,19 @@
+[project]
+name = "agent-demo-practice-repo"
+version = "0.1.0"
+description = "Small FastAPI service used as a practice target for AI agents"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
