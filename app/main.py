@@ -28,3 +28,9 @@ async def get_item(item_id: int) -> Item:
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
+
+
+@app.delete("/items/{item_id}", status_code=204)
+async def delete_item(item_id: int) -> None:
+    if ITEMS.pop(item_id, None) is None:
+        raise HTTPException(status_code=404, detail="Item not found")
