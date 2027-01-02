@@ -22,6 +22,11 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/version")
+async def version() -> dict[str, str]:
+    return {"version": "1.0.0"}
+
+
 @app.get("/items/{item_id}")
 async def get_item(item_id: int) -> Item:
     item = ITEMS.get(item_id)
