@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -27,6 +28,11 @@ app = FastAPI(title="Agent Demo Practice API")
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/time")
+async def get_time() -> dict[str, str]:
+    return {"time": datetime.now(UTC).isoformat()}
 
 
 @app.get("/items/{item_id}")

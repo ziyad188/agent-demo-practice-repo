@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,6 +12,18 @@ def test_health() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_get_time() -> None:
+    before = datetime.now(UTC)
+    response = client.get("/time")
+    after = datetime.now(UTC)
+
+    assert response.status_code == 200
+    assert response.json().keys() == {"time"}
+    returned = datetime.fromisoformat(response.json()["time"])
+    assert returned.utcoffset() == timedelta(0)
+    assert before <= returned <= after
 
 
 def test_get_existing_item() -> None:
