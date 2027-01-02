@@ -22,6 +22,11 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/ping")
+async def ping() -> dict[str, str]:
+    return {"message": "pong"}
+
+
 @app.get("/items/{item_id}")
 async def get_item(item_id: int) -> Item:
     item = ITEMS.get(item_id)

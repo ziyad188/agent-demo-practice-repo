@@ -12,6 +12,13 @@ def test_health() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_ping() -> None:
+    response = client.get("/ping")
+
+    assert response.status_code == 200
+    assert response.json() == {"message": "pong"}
+
+
 def test_get_existing_item() -> None:
     response = client.get("/items/1")
 
