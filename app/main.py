@@ -1,3 +1,6 @@
+import tomllib
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -14,12 +17,20 @@ ITEMS: dict[int, Item] = {
     3: Item(id=3, name="Monitor", price=199.99),
 }
 
-app = FastAPI(title="Agent Demo Practice API")
+PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
+VERSION: str = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]["version"]
+
+app = FastAPI(title="Agent Demo Practice API", version=VERSION)
 
 
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/version")
+async def version() -> dict[str, str]:
+    return {"version": app.version}
 
 
 @app.get("/items/{item_id}")

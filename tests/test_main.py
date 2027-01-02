@@ -1,3 +1,6 @@
+import tomllib
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,6 +13,16 @@ def test_health() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_version() -> None:
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    expected = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]["version"]
+
+    response = client.get("/version")
+
+    assert response.status_code == 200
+    assert response.json() == {"version": expected}
 
 
 def test_get_existing_item() -> None:
