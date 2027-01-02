@@ -1,7 +1,9 @@
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 from pydantic import BaseModel
+
+from app.rate_limit import SlidingWindowLimiter, rate_limited_route
 
 
 class Item(BaseModel):
@@ -23,6 +25,9 @@ ITEMS: dict[int, Item] = {
 
 app = FastAPI(title="Agent Demo Practice API")
 
+webhook_limiter = SlidingWindowLimiter(limit=10, window=60)
+webhook_router = APIRouter(route_class=rate_limited_route(webhook_limiter))
+
 
 @app.get("/health")
 async def health() -> dict[str, str]:
@@ -37,6 +42,9 @@ async def get_item(item_id: int) -> Item:
     return item
 
 
-@app.post("/webhook", status_code=202)
+@webhook_router.post("/webhook", status_code=202)
 async def receive_webhook(event: WebhookEvent) -> dict[str, str]:
     return {"status": "accepted"}
+
+
+app.include_router(webhook_router)
