@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
 
@@ -20,6 +22,15 @@ app = FastAPI(title="Agent Demo Practice API")
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/items")
+async def list_items(
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Item]:
+    ordered = [ITEMS[item_id] for item_id in sorted(ITEMS)]
+    return ordered[offset : offset + limit]
 
 
 @app.get("/items/{item_id}")
