@@ -26,11 +26,19 @@ app = FastAPI(title="Agent Demo Practice API")
 
 @app.get("/health")
 async def health() -> dict[str, str]:
+    """
+    \f
+    Report that the service is running.
+    """
     return {"status": "ok"}
 
 
 @app.get("/items/{item_id}")
 async def get_item(item_id: int) -> Item:
+    """
+    \f
+    Return the item with the given ID, or 404 if it does not exist.
+    """
     item = ITEMS.get(item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
@@ -39,4 +47,8 @@ async def get_item(item_id: int) -> Item:
 
 @app.post("/webhook", status_code=202)
 async def receive_webhook(event: WebhookEvent) -> dict[str, str]:
+    """
+    \f
+    Accept a webhook event without processing it.
+    """
     return {"status": "accepted"}

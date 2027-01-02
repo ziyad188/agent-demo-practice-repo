@@ -1,6 +1,7 @@
+import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, get_item, health, receive_webhook
 
 client = TestClient(app)
 
@@ -56,3 +57,14 @@ def test_webhook_needs_a_type() -> None:
     response = client.post("/webhook", json={"data": {}})
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("handler", [health, get_item, receive_webhook])
+def test_endpoint_has_docstring(handler) -> None:
+    assert handler.__doc__ and handler.__doc__.strip()
+
+
+def test_docstrings_stay_out_of_openapi() -> None:
+    for path in client.get("/openapi.json").json()["paths"].values():
+        for operation in path.values():
+            assert "description" not in operation
