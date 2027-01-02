@@ -43,3 +43,16 @@ def test_item_wrong_method() -> None:
     assert "GET" in allowed_methods
     assert "POST" not in allowed_methods
     assert response.json() == {"detail": "Method Not Allowed"}
+
+
+def test_webhook_accepts_an_event() -> None:
+    response = client.post("/webhook", json={"type": "item.created", "data": {"id": 1}})
+
+    assert response.status_code == 202
+    assert response.json() == {"status": "accepted"}
+
+
+def test_webhook_needs_a_type() -> None:
+    response = client.post("/webhook", json={"data": {}})
+
+    assert response.status_code == 422

@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -6,6 +8,11 @@ class Item(BaseModel):
     id: int
     name: str
     price: float
+
+
+class WebhookEvent(BaseModel):
+    type: str
+    data: dict[str, Any] = {}
 
 
 ITEMS: dict[int, Item] = {
@@ -28,3 +35,8 @@ async def get_item(item_id: int) -> Item:
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
+
+
+@app.post("/webhook", status_code=202)
+async def receive_webhook(event: WebhookEvent) -> dict[str, str]:
+    return {"status": "accepted"}
